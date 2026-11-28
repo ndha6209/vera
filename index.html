@@ -623,8 +623,9 @@ async function openLiveRoom(id){
  if(liveChatChannel){await sb.removeChannel(liveChatChannel);liveChatChannel=null}
  if(liveKitRoom){try{await liveKitRoom.disconnect()}catch{}liveKitRoom=null}
  if(liveCameraStream){liveCameraStream.getTracks().forEach(t=>t.stop());liveCameraStream=null}
- const {data:c,error}=await sb.from('live_classes').select('id,title,description,status,course_id,scheduled_at').eq('id',id).single();
- if(error)throw error;
+ const {data:c,error}=await sb.from('live_classes').select('id,title,description,status,course_id,scheduled_at').eq('id',id).maybeSingle();
+ if(error)throw new Error('تعذر قراءة بيانات المحاضرة: '+error.message);
+ if(!c)throw new Error('لم يتم العثور على المحاضرة أو لا تملك صلاحية قراءتها. حدّث قائمة المحاضرات ثم حاول مجدداً.');
  activeLiveClass=c;
  const {data:liveProfile,error:liveProfileError}=await sb.from('profiles').select('role').eq('id',user.id).maybeSingle();
  if(liveProfileError||!liveProfile)throw new Error('تعذر التحقق من دور حسابك قبل دخول الفصل.');
