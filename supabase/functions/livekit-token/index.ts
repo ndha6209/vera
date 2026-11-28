@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "هذه المحاضرة منتهية أو ملغاة." }, 409);
     }
 
-    const canPublish = profile.role === "admin" || profile.role === "teacher";
+    const canPublish = ["admin", "teacher", "student"].includes(profile.role);
     const roomName = `vera-live-${sessionId}`;
     const token = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: authUser.id,
