@@ -629,10 +629,11 @@ async function openLiveRoom(id){
  const {data:liveProfile,error:liveProfileError}=await sb.from('profiles').select('role').eq('id',user.id).maybeSingle();
  if(liveProfileError||!liveProfile)throw new Error('تعذر التحقق من دور حسابك قبل دخول الفصل.');
  const canPublish=['admin','teacher','student'].includes(liveProfile.role);
+  const canShareScreen=['admin','teacher'].includes(liveProfile.role);
  const room=$('liveRoomArea');
- room.innerHTML='<section class="live-card" style="margin-top:16px"><div class="actions" style="justify-content:space-between"><div><span class="badge">الفصل الافتراضي المباشر</span><h2 style="margin:9px 0">'+esc(c.title)+'</h2></div><button id="closeLiveRoom">إغلاق الفصل</button></div><div class="notice" id="liveConnectionStatus" style="margin:10px 0">غير متصل بالبث المباشر</div><div class="live-video" id="liveRemoteGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;min-height:180px"><div class="video-placeholder" id="liveWaitingMessage">اضغط «اتصال بالبث المباشر» لمشاهدة المحاضرة</div></div><div class="live-video" id="liveLocalTile" style="display:none;margin-top:12px"><b>معاينة الكاميرا والميكروفون</b></div><div class="actions" style="margin-top:10px"><button class="primary" id="liveConnectBtn">اتصال بالبث المباشر</button>'+(canPublish?'<button id="liveCameraToggle" disabled>إيقاف الكاميرا</button><button id="liveMicToggle" disabled>إيقاف الميكروفون</button>':'')+'<button id="liveDisconnectBtn" disabled>مغادرة البث</button></div><p class="muted" style="margin-top:8px">يمكن للمدرّس والطالب التحدث بالصوت والصورة بشكل متبادل. استخدم أزرار الكاميرا والميكروفون للتحكم، والدردشة لإرسال الرسائل.</p><h3 style="margin-top:18px">ملاحظاتك الخاصة</h3><textarea id="liveNote" class="field" rows="5" placeholder="اكتب ملاحظات المحاضرة هنا..."></textarea><button id="saveLiveNote" class="primary">حفظ ملاحظاتي</button><h3 style="margin-top:18px">الدردشة المباشرة</h3><div id="liveChatMessages" class="live-chat"><div class="muted">جارٍ تحميل الرسائل...</div></div><form id="liveChatForm" class="live-input"><input class="field" name="message" maxlength="3000" placeholder="اكتب رسالة..." required style="margin:0"><button class="primary" type="submit">إرسال</button></form></section>';
+ room.innerHTML='<section class="live-card" style="margin-top:16px"><div class="actions" style="justify-content:space-between"><div><span class="badge">الفصل الافتراضي المباشر</span><h2 style="margin:9px 0">'+esc(c.title)+'</h2></div><button id="closeLiveRoom">إغلاق الفصل</button></div><div class="notice" id="liveConnectionStatus" style="margin:10px 0">غير متصل بالبث المباشر</div><div class="live-video" id="liveRemoteGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;min-height:180px"><div class="video-placeholder" id="liveWaitingMessage">اضغط «اتصال بالبث المباشر» لمشاهدة المحاضرة</div></div><div class="live-video" id="liveLocalTile" style="display:none;margin-top:12px"><b>معاينة الكاميرا والميكروفون</b></div><div class="actions" style="margin-top:10px"><button class="primary" id="liveConnectBtn">اتصال بالبث المباشر</button>'+(canPublish?'<button id="liveCameraToggle" disabled>إيقاف الكاميرا</button><button id="liveMicToggle" disabled>إيقاف الميكروفون</button>':'')+(canShareScreen?'<button id="liveScreenShareToggle" disabled>مشاركة الشاشة</button>':'')+'<button id="liveDisconnectBtn" disabled>مغادرة البث</button></div><p class="muted" style="margin-top:8px">يمكن للمدرّس والطالب التحدث بالصوت والصورة بشكل متبادل. استخدم أزرار الكاميرا والميكروفون للتحكم، والدردشة لإرسال الرسائل.</p><h3 style="margin-top:18px">ملاحظاتك الخاصة</h3><textarea id="liveNote" class="field" rows="5" placeholder="اكتب ملاحظات المحاضرة هنا..."></textarea><button id="saveLiveNote" class="primary">حفظ ملاحظاتي</button><h3 style="margin-top:18px">الدردشة المباشرة</h3><div id="liveChatMessages" class="live-chat"><div class="muted">جارٍ تحميل الرسائل...</div></div><form id="liveChatForm" class="live-input"><input class="field" name="message" maxlength="3000" placeholder="اكتب رسالة..." required style="margin:0"><button class="primary" type="submit">إرسال</button></form></section>';
  const statusEl=$('liveConnectionStatus'),connectBtn=$('liveConnectBtn'),disconnectBtn=$('liveDisconnectBtn');
- let cameraOn=true,micOn=true;
+ let cameraOn=true,micOn=true,screenShareOn=false;
  const setStatus=t=>{if(statusEl)statusEl.textContent=t};
  const closeRoom=async()=>{
   if(liveKitRoom){try{await liveKitRoom.disconnect()}catch{}liveKitRoom=null}
@@ -665,6 +666,7 @@ async function openLiveRoom(id){
     tile.appendChild(media);
     if(track.kind==='audio')media.play?.().catch(()=>{});
    });
+   lkRoom.on(LK.RoomEvent.LocalTrackUnpublished,(publication)=>{if(publication.source===LK.Track.Source.ScreenShare){screenShareOn=false;const b=$('liveScreenShareToggle');if(b){b.textContent='مشاركة الشاشة';b.disabled=!liveKitRoom}}});
    lkRoom.on(LK.RoomEvent.TrackUnsubscribed,(track,publication,participant)=>{
     track.detach().forEach(el=>el.remove());
     const tile=Array.from(remoteGrid.children).find(x=>x.dataset.identity===participant.identity);
@@ -688,6 +690,7 @@ async function openLiveRoom(id){
       if(pub.track){const media=pub.track.attach();media.muted=true;media.autoplay=true;media.playsInline=true;media.style.width='100%';media.style.maxHeight='360px';localTile.appendChild(media)}
      });
      $('liveCameraToggle').disabled=false;$('liveMicToggle').disabled=false;
+      if(canShareScreen&&$('liveScreenShareToggle'))$('liveScreenShareToggle').disabled=false;
     }catch(mediaError){toast('اتصلت بالغرفة، لكن تعذر تشغيل الكاميرا أو الميكروفون: '+(mediaError?.message||''),true)}
    }
    toast('تم الاتصال بالمحاضرة المباشرة');
@@ -707,6 +710,19 @@ async function openLiveRoom(id){
    if(!liveKitRoom)return;
    try{micOn=!micOn;await liveKitRoom.localParticipant.setMicrophoneEnabled(micOn);$('liveMicToggle').textContent=micOn?'إيقاف الميكروفون':'تشغيل الميكروفون'}
    catch(e){micOn=!micOn;toast('تعذر تغيير الميكروفون: '+e.message,true)}
+  };
+ }
+ if(canShareScreen){
+  $('liveScreenShareToggle').onclick=async()=>{
+   if(!liveKitRoom)return;
+   const next=!screenShareOn,button=$('liveScreenShareToggle');button.disabled=true;
+   try{
+    if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('مشاركة الشاشة غير مدعومة في هذا المتصفح أو الجهاز. جرّب Chrome على الكمبيوتر أو متصفحاً يدعم مشاركة الشاشة.');
+    await liveKitRoom.localParticipant.setScreenShareEnabled(next);
+    screenShareOn=next;button.textContent=screenShareOn?'إيقاف مشاركة الشاشة':'مشاركة الشاشة';
+    toast(screenShareOn?'بدأت مشاركة الشاشة. اختر الشاشة أو النافذة التي تريد عرضها.':'تم إيقاف مشاركة الشاشة');
+   }catch(e){toast('تعذرت مشاركة الشاشة: '+(e?.message||'تحقق من إذن مشاركة الشاشة'),true)}
+   finally{button.disabled=!liveKitRoom}
   };
  }
  disconnectBtn.onclick=async()=>{
