@@ -330,8 +330,8 @@ $('authForm').onsubmit=async e=>{
    requestedRole=$('loginRole').value;
    res=await sb.auth.signInWithPassword({email,password});
   }
-  if(res.error){requestedRole=null;const raw=res.error.message||'';let msg=raw;if(res.error.code==='23505'||/profiles_phone_normalized_unique|duplicate key/i.test(raw))msg='رقم الهاتف مستخدم بالفعل في حساب آخر. استخدم رقماً مختلفاً.';else if(/email_address_not_authorized/i.test(raw))msg='خدمة البريد الحالية في Supabase لا تسمح بإرسال رسالة لهذا العنوان. يلزم إعداد SMTP مخصص أو تعطيل تأكيد البريد مؤقتاً.';else if(/over_email_send_rate_limit|email rate limit/i.test(raw))msg='تم بلوغ الحد المؤقت لإرسال رسائل التأكيد. حاول لاحقاً أو اضبط خدمة إرسال بريد مخصصة.';toast('تعذر إتمام العملية: '+msg,true);return}
-  if(signup&&res.data.user&&Array.isArray(res.data.user.identities)&&res.data.user.identities.length===0){requestedRole=null;toast('هذا البريد الإلكتروني مسجل بالفعل. استخدم بريداً آخر أو سجّل الدخول إلى حسابك.',true);return}
+  if(res.error){requestedRole=null;const raw=[res.error.message,res.error.details,res.error.hint,res.error.code].filter(Boolean).join(' ');let msg=raw;if(/profiles_phone_normalized_unique|phone[^\\n]*(already|duplicate|registered|مستخدم|مسجل)|duplicate[^\\n]*phone/i.test(raw))msg='رقم الهاتف مسجل مسبقاً. استخدم رقم هاتف آخر.';else if(/email_address_not_authorized/i.test(raw))msg='تعذر إرسال رسالة التأكيد إلى هذا البريد حالياً. حاول لاحقاً أو تواصل مع إدارة المنصة.';else if(/over_email_send_rate_limit|email rate limit/i.test(raw))msg='تم بلوغ الحد المؤقت لإرسال رسائل التأكيد. حاول لاحقاً.';else if(res.error.code==='23505')msg='تعذر إنشاء الحساب بسبب تعارض في بيانات التسجيل. تحقق من رقم الهاتف وحاول مجدداً.';toast('تعذر إتمام التسجيل: '+msg,true);return}
+  if(signup&&res.data.user&&Array.isArray(res.data.user.identities)&&res.data.user.identities.length===0){requestedRole=null;toast('هذا البريد الإلكتروني مسجل مسبقاً. استخدم بريداً آخر أو سجّل الدخول إلى حسابك.',true);return}
   if(signup&&!res.data.session)toast('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل الحساب.');
   else if(signup)toast('تم إنشاء الحساب.');
   else {
