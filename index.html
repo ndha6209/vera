@@ -479,6 +479,45 @@ html,body{margin:0;width:297mm;height:210mm;background:#f8f5e9;color:#092719;fon
 .meta{position:relative;z-index:1;display:flex;justify-content:space-between;gap:4mm;width:100%;font-size:7pt;color:#435b49;padding:1mm 0}.meta b{color:#103522}
 .footer{position:relative;z-index:1;width:calc(100% + 16mm);margin:1mm -8mm 0;padding:2mm 9mm;background:#062719;border-top:2px solid #c69f4a;color:#fff;display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4mm;font-size:7.5pt}.footer b{color:#f0d58a}.qr{width:18mm;height:18mm;background:#fff;padding:1mm;border:1px solid #d7b45d;border-radius:1mm;display:grid;place-items:center}.qr img{width:100%;height:100%;object-fit:contain}.verify{font:700 7pt "Montserrat",sans-serif;direction:ltr;color:#f2d68e}
 @media print{html,body{width:297mm;height:210mm}.sheet{break-after:avoid;page-break-after:avoid}}@media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
+
+/* Certificate typography and spacing refinement */
+.inner{display:grid;grid-template-rows:42mm 25mm minmax(0,1fr) 23mm 9mm 21mm;gap:0;padding:0 8mm 2mm}
+.topband{min-height:42mm;height:42mm;padding:3.5mm 10mm 5mm;align-self:stretch}
+.crest{top:18mm;width:27mm;height:27mm}
+.crest img{width:21mm;height:21mm}
+.titles{min-height:25mm;margin:0;padding:1mm 3mm;gap:10mm}
+.title-en{font-size:18pt;line-height:1.2}
+.title-ar h1{font-size:23pt;line-height:1.25}
+.title-ar p{font-size:10.5pt;line-height:1.6}
+.gold-rule{width:43mm;margin:1.5mm auto}
+.content{min-height:0;grid-template-columns:1fr 1fr;gap:9mm;align-items:center;padding:2mm 3mm}
+.language{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;text-align:center;padding:0 2mm}
+.intro,.courseintro{font-size:10.5pt;line-height:1.8;margin:0 0 1mm}
+.student{width:100%;min-height:15mm;display:flex;align-items:center;justify-content:center;margin:1.5mm auto 2.5mm;padding:1.5mm 3mm;font-size:clamp(17pt,2.2vw,22pt);line-height:1.35;overflow-wrap:anywhere;word-break:normal}
+.course{width:100%;margin:1.5mm auto;padding:1.5mm 3mm;font-size:16pt;line-height:1.35;overflow-wrap:anywhere}
+.courseen{font-size:7pt;line-height:1.5;margin-top:1mm}
+.closing{font-size:9.5pt;line-height:1.8;margin-top:1.5mm}
+.lower{min-height:23mm;margin:0;gap:10mm;align-items:end;padding:0 5mm}
+.signature{min-height:17mm;padding-top:2mm;font-size:10pt;line-height:1.6}
+.signature small{font-size:6.5pt;line-height:1.6;margin:1mm 0}
+.seal{width:21mm;height:21mm}
+.meta{min-height:9mm;align-items:center;padding:1mm 2mm;font-size:7.5pt;line-height:1.5;gap:5mm}
+.meta span{white-space:nowrap}
+.footer{height:21mm;margin:0 -8mm;width:calc(100% + 16mm);padding:1.5mm 9mm;grid-template-columns:1fr 1.5fr 1fr 18mm;gap:3mm;font-size:7pt;line-height:1.6}
+.footer span{min-width:0}
+.footer span:nth-child(2){text-align:center}
+.verify{font-size:6.5pt;overflow-wrap:anywhere}
+.qr{width:17mm;height:17mm}
+@media print{
+ html,body{width:297mm;height:210mm;margin:0}
+ .sheet{width:297mm;height:210mm;padding:4mm}
+ .inner{grid-template-rows:42mm 25mm minmax(0,1fr) 23mm 9mm 21mm}
+ .student{font-size:21pt}
+}
+@media screen{
+ body{padding:10px}
+ .sheet{flex:0 0 auto}
+}
 </style></head><body><main class="sheet"><div class="frame"><div class="inner"><div class="watermark"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt=""></div><header class="topband"><div class="brand"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="شعار VERA CLOUD"><div class="brandname">VERA CLOUD<small>EDUCATION SUITE</small></div></div><div class="crest"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="شعار VERA"></div><div class="head-ar">منصة فيرا التعليمية السحابية<small>تعلم · تدرب · حقق النجاح</small></div></header><section class="titles"><div class="title-en">CERTIFICATE OF ACHIEVEMENT<div class="gold-rule"></div></div><div class="title-ar"><h1>شهادة إنجاز</h1><p>تشهد إدارة منصة فيرا التعليمية بأن</p><div class="gold-rule"></div></div></section><section class="content"><div class="language"><div class="intro">This is to certify that</div><div class="student">${studentName}</div><div class="courseintro">has successfully completed the course</div><div class="course">${courseName}</div><div class="courseen">WITH EXCELLENCE AND HIGH PERFORMANCE</div><div class="closing">in the VERA Cloud Education Platform.</div></div><div class="language"><div class="intro">تشهد إدارة منصة فيرا التعليمية بأن</div><div class="student">${studentName}</div><div class="courseintro">قد أتم بنجاح متطلبات الدورة التدريبية</div><div class="course">${courseName}</div><div class="closing">بامتياز وتحقيق أداء متميز في منصة فيرا التعليمية السحابية.</div></div></section><div class="lower"><div class="signature"><b>إدارة المنصة</b><small>PLATFORM ADMINISTRATION</small>VERA CLOUD</div><div class="seal">VERA<small>CLOUD EDUCATION</small><em>الختم الرسمي</em></div><div class="signature"><b>المدير العام</b><small>GENERAL DIRECTOR</small>التوقيع الرسمي</div></div><div class="meta"><span>رقم الشهادة: <b>${certNo}</b></span><span>الرقم الأكاديمي: <b>${studentNo}</b></span><span>تاريخ الإصدار: <b>${issueDate}</b></span></div><footer class="footer"><span><b>VERA CLOUD</b> · شهادة إلكترونية</span><span>© 2026 جميع الحقوق محفوظة لفريق منصة VERA CLOUD</span><span class="verify">CODE: ${verifyCode}</span><div class="qr"><img id="certificateQr" alt="QR"></div></footer></div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrText="VERA CLOUD CERTIFICATE | Certificate No: "+${JSON.stringify(x.certificate_no||"")}+" | Verification Code: "+${JSON.stringify(x.verification_code||"")};const qrBox=document.getElementById("certificateQr");if(window.QRCode){const holder=document.createElement("div");new QRCode(holder,{text:qrText,width:160,height:160,colorDark:"#07351f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});const canvas=holder.querySelector("canvas");const img=holder.querySelector("img");qrBox.src=canvas?canvas.toDataURL("image/png"):(img?img.src:"");}window.onload=()=>setTimeout(()=>window.print(),700);<\/script></body></html>`);
   w.document.close();return
  }
