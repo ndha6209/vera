@@ -952,21 +952,22 @@ async function loadAudit(){
  $('searchInput').placeholder='ابحث بالاسم أو العملية أو القسم...';
  $('searchInput').oninput=renderAuditRows;
  const people=[...new Map(auditRows.filter(x=>x.actor_id).map(x=>[x.actor_id,{id:x.actor_id,name:x.actor_name}])).values()];
- $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">سجل المدير العام · آخر 500 عملية مسجلة. استخدم أدوات التصفية أو صدّر النتائج إلى CSV المتوافق مع Excel.</div><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px"><select id="auditActor" class="field" style="min-width:150px;margin:0"><option value="">كل المستخدمين</option>'+people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select><select id="auditAction" class="field" style="min-width:135px;margin:0"><option value="">كل العمليات</option><option value="LOGIN">تسجيل دخول</option><option value="LOGOUT">تسجيل خروج</option><option value="INSERT">إضافة</option><option value="UPDATE">تعديل</option><option value="DELETE">حذف</option></select><label class="muted">من <input id="auditFrom" type="date" class="field" style="margin:0;width:auto"></label><label class="muted">إلى <input id="auditTo" type="date" class="field" style="margin:0;width:auto"></label><button type="button" class="primary" id="auditRefresh">↻ تحديث</button><button type="button" id="auditExport">تصدير Excel / CSV</button><button type="button" id="auditReset">مسح الفلاتر</button></div><div id="auditResults"></div>';
- ['auditActor','auditAction','auditFrom','auditTo'].forEach(id=>$(id).addEventListener('change',renderAuditRows));
+ const roles=[...new Set(people.map(p=>p.name.split(' · ').pop()).filter(Boolean))];
+ $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">سجل المدير العام · آخر 500 عملية مسجلة. استخدم أدوات التصفية أو صدّر النتائج إلى CSV المتوافق مع Excel.</div><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px"><select id="auditActor" class="field" style="min-width:150px;margin:0"><option value="">كل المستخدمين</option>'+people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select><select id="auditRole" class="field" style="min-width:130px;margin:0"><option value="">كل الأدوار</option>'+roles.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><select id="auditAction" class="field" style="min-width:135px;margin:0"><option value="">كل العمليات</option><option value="LOGIN">تسجيل دخول</option><option value="LOGOUT">تسجيل خروج</option><option value="INSERT">إضافة</option><option value="UPDATE">تعديل</option><option value="DELETE">حذف</option></select><label class="muted">من <input id="auditFrom" type="date" class="field" style="margin:0;width:auto"></label><label class="muted">إلى <input id="auditTo" type="date" class="field" style="margin:0;width:auto"></label><button type="button" class="primary" id="auditRefresh">↻ تحديث</button><button type="button" id="auditExport">تصدير Excel / CSV</button><button type="button" id="auditReset">مسح الفلاتر</button></div><div id="auditResults"></div>';
+ ['auditActor','auditRole','auditAction','auditFrom','auditTo'].forEach(id=>$(id).addEventListener('change',renderAuditRows));
  $('auditRefresh').onclick=loadAudit;
  $('auditExport').onclick=exportAuditCSV;
- $('auditReset').onclick=()=>{$('searchInput').value='';$('auditActor').value='';$('auditAction').value='';$('auditFrom').value='';$('auditTo').value='';renderAuditRows()};
+ $('auditReset').onclick=()=>{$('searchInput').value='';$('auditActor').value='';$('auditRole').value='';$('auditAction').value='';$('auditFrom').value='';$('auditTo').value='';renderAuditRows()};
  renderAuditRows();
 }
 function renderAuditRows(){
  if(!$('auditResults'))return;
  const term=($('searchInput').value||'').trim().toLowerCase();
- const actor=$('auditActor').value,action=$('auditAction').value,from=$('auditFrom').value,to=$('auditTo').value;
+ const actor=$('auditActor').value,roleFilter=$('auditRole').value,action=$('auditAction').value,from=$('auditFrom').value,to=$('auditTo').value;
  const list=auditRows.filter(r=>{
   const hay=(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase();
   const day=String(r.created_at||'').slice(0,10);
-  return (!term||hay.includes(term))&&(!actor||r.actor_id===actor)&&(!action||r.action===action)&&(!from||day>=from)&&(!to||day<=to);
+  return (!term||hay.includes(term))&&(!actor||r.actor_id===actor)&&(!roleFilter||(r.actor_name||'').split(' · ').pop()===roleFilter)&&(!action||r.action===action)&&(!from||day>=from)&&(!to||day<=to);
  });
  $('recordCount').textContent=list.length+' من '+auditRows.length+' عملية';
  const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف',LOGIN:'تسجيل دخول',LOGOUT:'تسجيل خروج'};
@@ -982,7 +983,7 @@ function renderAuditRows(){
 }
 function exportAuditCSV(){
  const term=($('searchInput').value||'').trim().toLowerCase();
- const actor=$('auditActor')?.value||'',action=$('auditAction')?.value||'',from=$('auditFrom')?.value||'',to=$('auditTo')?.value||'';
+ const actor=$('auditActor')?.value||'',roleFilter=$('auditRole')?.value||'',action=$('auditAction')?.value||'',from=$('auditFrom')?.value||'',to=$('auditTo')?.value||'';
  const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف',LOGIN:'تسجيل دخول',LOGOUT:'تسجيل خروج'};
  const tables={auth_sessions:'جلسات المستخدمين',profiles:'الحسابات والصلاحيات',students:'الطلاب',teachers:'المدرسون',courses:'الدورات',enrollments:'التسجيلات',attendance:'الحضور',exams:'الاختبارات',questions:'الأسئلة',exam_attempts:'محاولات الاختبار',exam_answers:'إجابات الاختبار',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات'};
  const data=auditRows.filter(r=>{const hay=(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase(),day=String(r.created_at||'').slice(0,10);return(!term||hay.includes(term))&&(!actor||r.actor_id===actor)&&(!action||r.action===action)&&(!from||day>=from)&&(!to||day<=to)});
