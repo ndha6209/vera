@@ -441,96 +441,13 @@ async function loadCertificates(){
  rows=data||[];$('recordCount').textContent=rows.length+' شهادة';
  const verifyBox='<div class="panel" style="margin-bottom:14px"><h2>التحقق من صحة شهادة</h2><p class="muted" style="font-size:13px">أدخل رمز التحقق الموجود أسفل الشهادة للتأكد من اعتمادها.</p><div class="actions"><input id="certificateVerifyCode" class="field" style="flex:1;min-width:180px;margin:0" placeholder="رمز التحقق"><button id="verifyCertificateBtn" class="primary">تحقق الآن</button></div><div id="certificateVerifyResult" style="margin-top:10px"></div></div>';
  if(!rows.length){$('tableArea').innerHTML=verifyBox+'<div class="empty">لا توجد شهادات صادرة حتى الآن.</div>';return}
- $('tableArea').innerHTML=verifyBox+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px">'+rows.map(x=>'<article class="card" style="border-top:3px solid '+(x.is_revoked?'var(--red)':'var(--gold)')+'"><div class="actions" style="justify-content:space-between"><span class="badge">'+(x.is_revoked?'ملغاة':'شهادة معتمدة')+'</span><small class="muted">'+esc(dateVal(x.issued_at))+'</small></div><div style="text-align:center;padding:14px 4px"><div style="font-size:28px;color:var(--gold)">🏅</div><h3 style="margin:7px 0">'+esc(x.courses?.title||'دورة تعليمية')+'</h3><div style="font-weight:800">'+esc(x.students?.full_name||'طالب')+'</div><small class="muted">الرقم الأكاديمي: '+esc(x.students?.student_no||'—')+'</small></div><div style="border-top:1px solid var(--line);padding-top:10px;font-size:12px"><div>رقم الشهادة: <b>'+esc(x.certificate_no)+'</b></div><div style="margin-top:5px;word-break:break-all">رمز التحقق: '+esc(x.verification_code)+'</div></div><div class="actions" style="margin-top:12px"><button data-print-cert="'+esc(x.id)+'">طباعة الشهادة</button><button data-copy-cert="'+esc(x.verification_code)+'">نسخ الرمز</button>'+(x.is_revoked?'':' '+(['admin','registrar'].includes(role)?'<button class="danger" data-revoke-cert="'+esc(x.id)+'">إلغاء</button>':''))+'</div></article>').join('')+'</div>';
+ $('tableArea').innerHTML=verifyBox+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px">'+rows.map(x=>'<article class="card" style="border-top:3px solid '+(x.is_revoked?'var(--red)':'var(--gold)')+'"><div class="actions" style="justify-content:space-between"><span class="badge">'+(x.is_revoked?'ملغاة':'شهادة معتمدة')+'</span><small class="muted">'+esc(dateVal(x.issued_at))+'</small></div><div style="text-align:center;padding:14px 4px"><div style="font-size:28px;color:var(--gold)">🏅</div><h3 style="margin:7px 0">'+esc(x.courses?.title||'دورة تعليمية')+'</h3><div style="font-weight:800">'+esc(x.students?.full_name||'طالب')+'</div><small class="muted">الرقم الأكاديمي: '+esc(x.students?.student_no||'—')+'</small></div><div style="border-top:1px solid var(--line);padding-top:10px;font-size:12px"><div>رقم الشهادة: <b>'+esc(x.certificate_no)+'</b></div><div style="margin-top:5px;word-break:break-all">رمز التحقق: '+esc(x.verification_code)+'</div></div><div class="actions" style="margin-top:12px"><button data-copy-cert="'+esc(x.verification_code)+'">نسخ الرمز</button>'+(x.is_revoked?'':' '+(['admin','registrar'].includes(role)?'<button class="danger" data-revoke-cert="'+esc(x.id)+'">إلغاء</button>':''))+'</div></article>').join('')+'</div>';
 }
 $('tableArea').addEventListener('click',async e=>{
  const verify=e.target.closest('#verifyCertificateBtn');
  if(verify){const code=$('certificateVerifyCode')?.value.trim();if(!code){toast('أدخل رمز التحقق أولاً',true);return}verify.disabled=true;verify.textContent='جارٍ التحقق...';const {data,error}=await sb.rpc('verify_certificate',{p_code:code});verify.disabled=false;verify.textContent='تحقق الآن';const box=$('certificateVerifyResult');if(error){box.innerHTML='<div class="notice">تعذر التحقق: '+esc(error.message)+'</div>';return}if(data?.valid){box.innerHTML='<div class="notice" style="border-color:var(--green);color:var(--green)">✓ شهادة صحيحة ومعتمدة<br>الطالب: '+esc(data.student_name)+'<br>الدورة: '+esc(data.course_title)+'<br>رقم الشهادة: '+esc(data.certificate_no)+'<br>تاريخ الإصدار: '+esc(dateVal(data.issued_at))+'</div>'}else{box.innerHTML='<div class="notice" style="border-color:var(--red);color:#ffaaaa">✕ '+esc(data?.message||'رمز غير صحيح أو شهادة ملغاة')+'</div>'}return}
  const rev=e.target.closest('[data-revoke-cert]');if(rev){if(!confirm('هل تريد إلغاء هذه الشهادة؟ سيصبح رمزها غير صالح للتحقق.'))return;const {error}=await sb.from('certificates').update({is_revoked:true}).eq('id',rev.dataset.revokeCert);if(error){toast(error.message,true);return}toast('تم إلغاء الشهادة');loadCertificates();return}
  const cp=e.target.closest('[data-copy-cert]');if(cp){const value=cp.dataset.copyCert;try{await navigator.clipboard.writeText(value);toast('تم نسخ رمز التحقق')}catch(_){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('تم نسخ رمز التحقق')}return}
- const pr=e.target.closest('[data-print-cert]');
- if(pr){
-  const x=rows.find(z=>z.id===pr.dataset.printCert);if(!x)return;
-  const w=window.open('','_blank');if(!w){toast('اسمح بفتح النوافذ المنبثقة لطباعة الشهادة',true);return}
-  const studentName=esc(x.students?.full_name||'الطالب');
-  const courseName=esc(x.courses?.title||'الدورة التدريبية');
-  const studentNo=esc(x.students?.student_no||'—');
-  const certNo=esc(x.certificate_no||'—');
-  const verifyCode=esc(x.verification_code||'—');
-  const issueDate=esc(dateVal(x.issued_at));
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERA CLOUD Certificate</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
-@page{size:A4 landscape;margin:0}*{box-sizing:border-box}
-html,body{margin:0;width:297mm;height:210mm;background:#f8f5e9;color:#092719;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:"Amiri",Tahoma,serif}.sheet{width:297mm;height:210mm;padding:4mm;background:#f8f5e9;overflow:hidden}
-.frame{height:100%;padding:2mm;border:2px solid #c9a34e;background:#f8f5e9}.inner{height:100%;position:relative;overflow:hidden;border:1px solid #d9bd78;background:linear-gradient(135deg,#fffdf7,#f6f0df 50%,#fffdf7);padding:5mm 7mm 4mm}
-.inner:before{content:"";position:absolute;inset:0;background:url("https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg") center/105mm no-repeat;opacity:.045;filter:grayscale(1);pointer-events:none}
-.top{height:37mm;position:relative;display:grid;grid-template-columns:1fr 30mm 1fr;align-items:center;gap:5mm;border-bottom:2px solid #c9a34e;padding:0 5mm 3mm}
-.brand{display:flex;align-items:center;gap:3mm;direction:ltr;text-align:left}.brand img{width:23mm;height:23mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font:800 17pt Montserrat,sans-serif;color:#07351f;display:block}.brand small{font:600 7pt Montserrat,sans-serif;color:#987638;display:block;letter-spacing:1px}
-.crest{width:27mm;height:27mm;border-radius:50%;border:2px solid #d2ad59;background:linear-gradient(145deg,#07351f,#031b10);display:grid;place-items:center;box-shadow:0 1mm 3mm #0003}.crest img{width:21mm;height:21mm;object-fit:contain;background:#fff;border-radius:50%;padding:1mm}
-.brand-ar{text-align:right;color:#07351f;font-size:13pt;font-weight:700;line-height:1.5}.brand-ar small{display:block;color:#987638;font:600 7pt Montserrat,sans-serif;direction:ltr}
-.main-title{height:24mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;border-bottom:1px solid #ddc783}
-.en-title{direction:ltr;text-align:center;font:700 22pt "Playfair Display",serif;color:#07351f}.ar-title{direction:rtl;text-align:center;font-size:23pt;font-weight:700;color:#07351f}
-.columns{height:91mm;display:grid;grid-template-columns:1fr 1fr;direction:ltr;position:relative;padding:4mm 1mm 2mm}
-.columns:after{content:"";position:absolute;top:5mm;bottom:5mm;left:50%;width:1px;background:linear-gradient(transparent,#c69f4a 12%,#c69f4a 88%,transparent)}
-.lang{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 7mm}
-.lang.en{direction:ltr}.lang.ar{direction:rtl}
-.intro{font-size:12pt;color:#344e3e;margin-bottom:2mm}.recipient{width:100%;padding:2mm 3mm;margin:1mm 0 3mm;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(90deg,#fff8e6,#fffdf6,#fff8e6);font-size:21pt;font-weight:700;line-height:1.4;color:#07351f;overflow-wrap:anywhere}
-.course-label{font-size:11pt;color:#344e3e}.course{width:100%;padding:2mm 3mm;margin:2mm 0;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(100deg,#052719,#0c4a2c,#052719);color:#fff1c9;font-size:17pt;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
-.closing{font-size:10.5pt;line-height:1.7;color:#344e3e;margin-top:2mm}
-.bottom{height:38mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:end;position:relative;border-top:1px solid #d8bd78;padding:3mm 2mm 0}
-.sign{text-align:center;border-top:1px solid #bd9642;padding-top:2mm;font-size:10pt;color:#103522;min-height:17mm}.sign small{display:block;font:600 6.5pt Montserrat,sans-serif;color:#987638;direction:ltr;margin-top:1mm}
-.seal{width:25mm;height:25mm;margin:auto;border:2px solid #c79b3e;border-radius:50%;background:radial-gradient(#0b4a2b,#052719);color:#f5d98e;display:flex;flex-direction:column;justify-content:center;align-items:center;font:800 10pt Montserrat,sans-serif;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #e4c778}.seal small{font:700 5pt Montserrat,sans-serif}.seal em{font:700 7pt Amiri,serif;font-style:normal}
-.details{height:16mm;display:grid;grid-template-columns:18mm 1fr 1fr 1fr;gap:4mm;align-items:center;border-top:1px solid #d8bd78;padding:1mm 4mm;font-size:8.5pt;color:#435b49;text-align:center}.details b{color:#103522}.qr{width:15mm;height:15mm;background:#fff;padding:1mm;border:1px solid #c79b3e;border-radius:1mm}.qr img{width:100%;height:100%;object-fit:contain}
-.foot{position:absolute;left:7mm;right:7mm;bottom:2mm;text-align:center;font:600 6pt Montserrat,sans-serif;color:#987638}
-
-/* VERA certificate: reference-inspired ornamental frame */
-.frame{position:relative;border:2.6px solid #a98236;box-shadow:inset 0 0 0 1px #f8e7b5,0 0 0 .55mm #6e5126}
-.frame:before{content:"";position:absolute;inset:2.4mm;border:1.15px solid #c9a34e;pointer-events:none;z-index:8}
-.frame:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:
-linear-gradient(135deg,#c49b4d 0 2px,transparent 2.2px) top left/19mm 19mm no-repeat,
-linear-gradient(225deg,#c49b4d 0 2px,transparent 2.2px) top right/19mm 19mm no-repeat,
-linear-gradient(45deg,#c49b4d 0 2px,transparent 2.2px) bottom left/19mm 19mm no-repeat,
-linear-gradient(315deg,#c49b4d 0 2px,transparent 2.2px) bottom right/19mm 19mm no-repeat,
-radial-gradient(circle at 0 0,#e5ca83 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 100% 0,#e5ca83 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 0 100%,#e5ca83 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 100% 100%,#e5ca83 0 1.1mm,transparent 1.25mm)}
-.inner{border:1.5px solid #bd9140;background:
-linear-gradient(135deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) top left/25mm 25mm no-repeat,
-linear-gradient(225deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) top right/25mm 25mm no-repeat,
-linear-gradient(45deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) bottom left/25mm 25mm no-repeat,
-linear-gradient(315deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) bottom right/25mm 25mm no-repeat,
-linear-gradient(135deg,#fffdf7,#f6f0df 50%,#fffdf7)}
-.inner:after{content:none}
-.top{border-bottom:3px double #bd9140}
-.main-title{height:25mm;border-bottom:1.5px solid #c9a34e;position:relative;background:linear-gradient(90deg,transparent,#ead9ad55 18%,#ead9ad55 82%,transparent)}
-.main-title:after{content:none}
-.columns{direction:ltr}
-.lang.en{direction:ltr;text-align:center;unicode-bidi:isolate}
-.lang.ar{direction:rtl;text-align:center;unicode-bidi:isolate}
-.en-title{direction:ltr;unicode-bidi:isolate}
-.ar-title{direction:rtl;unicode-bidi:isolate}
-.recipient,.course{border-radius:1mm;position:relative;box-shadow:inset 0 0 0 1px #ffffff80}
-.recipient{border:1.6px solid #bd9140;background:linear-gradient(90deg,#fff6df,#fffdf7,#fff6df)}
-.course{border:1.5px solid #d5b15c;background:linear-gradient(100deg,#052719,#0c4a2c,#052719)}
-.bottom{border-top:1.5px double #c9a34e}
-.seal{outline:1px solid #c9a34e;outline-offset:1.5mm;position:relative}
-.details{border-top:1px solid #c9a34e}
-@media print{html,body{width:297mm;height:210mm;margin:0}.sheet{break-after:avoid;page-break-after:avoid}}
-@media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
-</style></head><body><main class="sheet"><div class="frame"><div class="inner">
-<header class="top"><div class="brand"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="VERA"><div><strong>VERA CLOUD</strong><small>EDUCATION SUITE</small></div></div><div class="crest"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="VERA seal"></div><div class="brand-ar">منصة فيرا التعليمية السحابية<small>VERA CLOUD EDUCATION SUITE</small></div></header>
-<section class="main-title"><div class="en-title">CERTIFICATE OF ACHIEVEMENT</div><div class="ar-title">شهادة إنجاز</div></section>
-<section class="columns">
-<div class="lang en"><div class="intro">This is to certify that</div><div class="recipient">${studentName}</div><div class="course-label">has successfully completed the course</div><div class="course">${courseName}</div><div class="closing">We wish continued success in the academic and professional journey.</div></div>
-<div class="lang ar"><div class="intro">تشهد إدارة منصة فيرا التعليمية بأن</div><div class="recipient">${studentName}</div><div class="course-label">قد أتم بنجاح متطلبات الدورة التدريبية</div><div class="course">${courseName}</div><div class="closing">مع تمنياتنا له بمزيد من النجاح والتوفيق في مسيرته العلمية والمهنية.</div></div>
-</section>
-<section class="bottom"><div class="sign">المدير العام<small>GENERAL MANAGER</small>VERA CLOUD</div><div class="seal">VERA<small>CLOUD EDUCATION</small><em>الختم الرسمي</em></div><div class="sign">مدير الشؤون الأكاديمية<small>ACADEMIC AFFAIRS MANAGER</small>التوقيع الرسمي</div></section>
-<section class="details"><div class="qr" id="certificateQr"></div><div>Issue Date / تاريخ الإصدار<br><b>${issueDate}</b></div><div>Certificate No. / رقم الشهادة<br><b>${certNo}</b></div><div>Student ID / الرقم الأكاديمي<br><b>${studentNo}</b></div></section>
-<div class="foot">© 2026 VERA CLOUD · CODE: ${verifyCode}</div>
-</div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrText="VERA CLOUD CERTIFICATE | Certificate No: "+${JSON.stringify(x.certificate_no||"")}+" | Verification Code: "+${JSON.stringify(x.verification_code||"")};const q=document.getElementById("certificateQr");if(window.QRCode&&q)new QRCode(q,{text:qrText,width:160,height:160,colorDark:"#07351f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});window.onload=()=>setTimeout(()=>window.print(),700);<\/script></body></html>`);
-  w.document.close();return
- }
 });
 async function loadResources(){
  $('tableTitle').textContent='مكتبة الملفات التعليمية';
