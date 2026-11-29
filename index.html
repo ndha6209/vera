@@ -241,6 +241,7 @@ async function boot(){
  // سجل مستمع المصادقة بشكل متزامن، ونفّذ طلبات قاعدة البيانات خارج callback لتجنب تعليق جلسة Supabase.
  sb.auth.onAuthStateChange((_event,session)=>{
   if(session){
+   if(_event==='SIGNED_IN')Promise.resolve().then(()=>sb.rpc('log_auth_activity',{p_action:'LOGIN'})).then(({error})=>{if(error)console.warn('Login activity:',error.message)}).catch(err=>console.warn('Login activity:',err));
    Promise.resolve().then(()=>loadProfile(session.user)).catch(err=>toast('تعذر فتح الحساب: '+(err?.message||'خطأ غير معروف'),true));
   }else{
    stopPresenceTracking();user=null;profile=null;role=null;showPublic();
@@ -359,6 +360,8 @@ $('logoutBtn').onclick=async()=>{
  const b=$('logoutBtn'),old=b.textContent;
  b.disabled=true;b.textContent='جارٍ تسجيل الخروج...';
  try{
+  const {error:activityError}=await sb.rpc('log_auth_activity',{p_action:'LOGOUT'});
+  if(activityError)console.warn('Logout activity:',activityError.message);
   const {error}=await sb.auth.signOut();
   if(error)throw error;
   user=null;profile=null;role=null;requestedRole=null;
@@ -937,7 +940,7 @@ async function openLiveRoom(id){
  if(canShareScreen){$('livePdfShareBtn').onclick=async()=>{const input=$('livePdfFile'),file=input?.files?.[0],button=$('livePdfShareBtn');if(!file){toast('اختر ملف PDF أولاً',true);return}if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){toast('يسمح برفع ملفات PDF فقط',true);return}if(file.size>25*1024*1024){toast('حجم الملف يتجاوز 25 ميجابايت',true);return}button.disabled=true;button.textContent='جارٍ رفع الملف...';try{const safeName=file.name.replace(/[^\\w.\\-\\u0600-\\u06FF]/g,'_');const filePath='live-presentations/'+id+'/'+Date.now()+'-'+safeName;const up=await sb.storage.from('vera-learning-files').upload(filePath,file,{contentType:'application/pdf',upsert:false});if(up.error)throw up.error;const signed=await sb.storage.from('vera-learning-files').createSignedUrl(filePath,7200);if(signed.error)throw signed.error;const url=signed.data?.signedUrl;if(!url)throw new Error('تعذر إنشاء رابط عرض الملف');const {error:sendError}=await liveChatChannel.send({type:'broadcast',event:'presentation',payload:{url,title:file.name}});if(sendError)throw sendError;await showLivePdf(url,file.name);toast('تم رفع الملف وإرساله للمشاركين');}catch(err){toast('تعذر عرض الملف: '+(err?.message||'خطأ غير معروف'),true)}finally{button.disabled=false;button.textContent='رفع وعرض PDF للطلاب'}}}
 }
 async function loadAudit(){
- $('tableTitle').textContent='سجل العمليات والتغييرات';
+ $('tableTitle').textContent='سجل النشاط والعمليات';
  $('tableArea').innerHTML='<div class="empty">جارٍ تحميل سجل النشاطات...</div>';
  const {data,error}=await sb.from('audit_logs').select('id,actor_id,action,table_name,record_id,details,created_at').order('created_at',{ascending:false}).limit(500);
  if(error){$('tableArea').innerHTML='<div class="notice">تعذر تحميل سجل العمليات: '+esc(error.message)+'<br>تأكد من تنفيذ ملف audit_log_enhancement_migration.sql في Supabase.</div>';return}
@@ -954,10 +957,10 @@ function renderAuditRows(){
  const term=($('searchInput').value||'').trim().toLowerCase();
  const list=auditRows.filter(r=>(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase().includes(term));
  $('recordCount').textContent=list.length+' من '+auditRows.length+' عملية';
- const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'};
- const tables={profiles:'الحسابات والصلاحيات',students:'الطلاب',teachers:'المدرسون',courses:'الدورات',enrollments:'التسجيلات',attendance:'الحضور',exams:'الاختبارات',questions:'الأسئلة',exam_attempts:'محاولات الاختبار',exam_answers:'إجابات الاختبار',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات'};
+ const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف',LOGIN:'تسجيل دخول',LOGOUT:'تسجيل خروج'};
+ const tables={auth_sessions:'جلسات المستخدمين',profiles:'الحسابات والصلاحيات',students:'الطلاب',teachers:'المدرسون',courses:'الدورات',enrollments:'التسجيلات',attendance:'الحضور',exams:'الاختبارات',questions:'الأسئلة',exam_attempts:'محاولات الاختبار',exam_answers:'إجابات الاختبار',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات'};
  if(!list.length){$('tableArea').innerHTML='<div class="empty">لا توجد عمليات مطابقة لبحثك.</div>';return}
- $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">يُسجّل النظام عمليات الإضافة والتعديل والحذف تلقائياً، بما فيها تغييرات صلاحيات الحسابات. السجل للمدير العام فقط.</div><div class="tablewrap"><table><thead><tr><th>التاريخ والوقت</th><th>منفّذ العملية</th><th>نوع العملية</th><th>القسم</th><th>تفاصيل التغيير</th><th>معرّف السجل</th></tr></thead><tbody>'+list.map(r=>{
+ $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">يُسجّل النظام الدخول والخروج وعمليات الإضافة والتعديل والحذف وتغييرات الصلاحيات. السجل للمدير العام فقط.</div><div class="tablewrap"><table><thead><tr><th>التاريخ والوقت</th><th>منفّذ العملية</th><th>نوع العملية</th><th>القسم</th><th>تفاصيل التغيير</th><th>معرّف السجل</th></tr></thead><tbody>'+list.map(r=>{
  const fields=Array.isArray(r.details?.changed_fields)?r.details.changed_fields:[];
  const details=fields.length?fields.map(displayValue).join('، '):'—';
  const roleChange=r.table_name==='profiles'&&r.details?.old_role!==r.details?.new_role?' · '+roleLabel(r.details.old_role)+' ← '+roleLabel(r.details.new_role):'';
