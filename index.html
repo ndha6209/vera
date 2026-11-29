@@ -317,7 +317,7 @@ async function loadStudentDashboard(){
  const root=$('studentDashboardRoot');
  root.innerHTML='<div class="student-welcome"><div><span class="student-kicker">VERA CLOUD · STUDENT PORTAL</span><h2>مرحباً بعودتك، <span id="studentWelcomeName">طالبنا العزيز</span></h2><p>هنا تجد رحلتك التعليمية ودوراتك ونتائجك ومحاضراتك في مكان واحد.</p></div><div class="student-welcome-mark">✦</div></div><div id="studentDashStatus" class="muted" style="margin:8px 2px 14px">جارٍ تحميل بياناتك الأكاديمية...</div><div id="studentDashContent"></div>';
  const area=$('studentDashContent');
- const {data:student,error:studentError}=await sb.from('students').select('id,student_no,full_name,email,status').eq('auth_user_id',user.id).maybeSingle();
+ const {data:student,error:studentError}=await sb.from('students').select('id,student_no,full_name,status').eq('auth_user_id',user.id).maybeSingle();
  if(studentError){area.innerHTML='<div class="notice">تعذر تحميل ملف الطالب: '+esc(studentError.message)+'</div>';return}
  if(!student){
   $('studentDashStatus').textContent='يلزم ربط حسابك بالملف الأكاديمي أولاً.';
