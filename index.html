@@ -114,6 +114,8 @@
    <label>كلمة المرور</label><input class="field" id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل">
    <label id="roleLabel">نوع الحساب</label><select class="field" id="loginRole" required><option value="admin">مدير عام</option><option value="developer">مبرمج</option><option value="manager">مدير</option><option value="registrar">شؤون الطلاب</option><option value="teacher">مدرس</option><option value="student" selected>طالب</option><option value="accountant">محاسب</option></select>
    <label id="nameLabel" class="hidden">الاسم الكامل</label><input class="field hidden" id="fullName" autocomplete="name" placeholder="الاسم الكامل">
+   <label id="phoneLabel" class="hidden">رقم الهاتف</label><input class="field hidden" id="signupPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+9677XXXXXXXX">
+   <label id="genderLabel" class="hidden">الجنس</label><select class="field hidden" id="signupGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select>
    <div class="actions"><button class="primary" id="authSubmit" type="submit" style="flex:1">تسجيل الدخول</button><button type="button" id="toggleSignup">إنشاء حساب</button></div>
   </form>
   <p class="muted" style="font-size:12px;line-height:1.8;margin-top:18px">الحسابات تُدار عبر خدمة المصادقة السحابية. لا توجد كلمات مرور افتراضية أو حساب مدير مخفي.</p>
@@ -303,25 +305,32 @@ async function loadPublicContent(){if(!sb)return;const {data,error}=await sb.fro
  document.getElementById('publicCourseRegistrationForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=document.getElementById('submitCourseRegistration');if(!sb){toast('الخدمة غير متاحة حالياً. حاول لاحقاً.',true);return}const data=Object.fromEntries(new FormData(form).entries());data.full_name=data.full_name.trim();data.phone=data.phone.trim();data.email=data.email.trim();data.notes=data.notes.trim();if(data.full_name.length<3||data.phone.length<7){toast('أدخل الاسم الكامل ورقم هاتف صحيحاً.',true);return}button.disabled=true;button.textContent='جارٍ إرسال الطلب...';try{const {error}=await sb.from('course_registration_requests').insert({public_content_id:data.public_content_id,course_title:data.course_title,full_name:data.full_name,phone:data.phone,email:data.email||null,notes:data.notes||null});if(error)throw error;form.reset();closeRegistration();toast('تم إرسال طلبك بنجاح. ستراجعه إدارة VERA وتتواصل معك.')}catch(err){toast('تعذر إرسال الطلب: '+(err?.message||'حاول مرة أخرى.'),true)}finally{button.disabled=false;button.textContent='إرسال طلب التسجيل'}};
  const sharedId=new URLSearchParams(location.search).get('course');if(sharedId)setTimeout(()=>openPublicCourse(sharedId),180);
 }
-$('toggleSignup').onclick=()=>{signup=!signup;$('fullName').classList.toggle('hidden',!signup);$('nameLabel').classList.toggle('hidden',!signup);$('loginRole').classList.toggle('hidden',signup);$('roleLabel').classList.toggle('hidden',signup);$('authSubmit').textContent=signup?'إنشاء الحساب':'تسجيل الدخول';$('toggleSignup').textContent=signup?'لدي حساب':'إنشاء حساب';if(signup)toast('الحسابات الجديدة تُنشأ بصلاحية طالب، ويحدد المدير صلاحيات الموظفين من لوحة المستخدمين.')};
+$('toggleSignup').onclick=()=>{signup=!signup;[['fullName','nameLabel'],['signupPhone','phoneLabel'],['signupGender','genderLabel']].forEach(([field,label])=>{$(field).classList.toggle('hidden',!signup);$(label).classList.toggle('hidden',!signup);$(field).required=signup});$('loginRole').classList.toggle('hidden',signup);$('loginRole').required=!signup;$('roleLabel').classList.toggle('hidden',signup);$('authSubmit').textContent=signup?'إنشاء الحساب':'تسجيل الدخول';$('toggleSignup').textContent=signup?'لدي حساب':'إنشاء حساب';if(signup)toast('الحسابات الجديدة تُنشأ بصلاحية طالب، ويحدد المدير صلاحيات الموظفين من لوحة المستخدمين.')};
 $('authForm').onsubmit=async e=>{
  e.preventDefault();
  const submit=$('authSubmit');
  if(!sb){toast('الاتصال بالخدمة غير مهيأ. تحقق من ملف config.js.',true);return}
  const email=$('email').value.trim(),password=$('password').value;
  if(!email||!password){toast('أدخل البريد الإلكتروني وكلمة المرور أولاً.',true);return}
+ const signupName=$('fullName').value.trim(),signupPhone=$('signupPhone').value.trim(),signupGender=$('signupGender').value;
+ if(signup){
+  const phoneDigits=signupPhone.replace(/\\D/g,'');
+  if(signupName.length<3){toast('أدخل الاسم الكامل (3 أحرف على الأقل).',true);return}
+  if(phoneDigits.length<7){toast('أدخل رقم هاتف صحيحاً يحتوي على 7 أرقام على الأقل.',true);return}
+  if(!signupGender){toast('اختر الجنس: ذكر أو أنثى.',true);return}
+ }
  const previousText=submit.textContent;
  submit.disabled=true;submit.textContent='جارٍ الاتصال...';
  try{
   let res;
   if(signup){
    requestedRole=null;
-   res=await sb.auth.signUp({email,password,options:{data:{full_name:$('fullName').value.trim()}}});
+   res=await sb.auth.signUp({email,password,options:{data:{full_name:signupName,phone:signupPhone,gender:signupGender}}});
   }else{
    requestedRole=$('loginRole').value;
    res=await sb.auth.signInWithPassword({email,password});
   }
-  if(res.error){requestedRole=null;toast('تعذر تسجيل الدخول: '+res.error.message,true);return}
+  if(res.error){requestedRole=null;const msg=res.error.code==='23505'||/profiles_phone_normalized_unique|duplicate key/i.test(res.error.message||'')?'رقم الهاتف مستخدم بالفعل في حساب آخر. استخدم رقماً مختلفاً.':res.error.message;toast('تعذر إتمام العملية: '+msg,true);return}
   if(signup&&!res.data.session)toast('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل الحساب.');
   else if(signup)toast('تم إنشاء الحساب.');
   else {
