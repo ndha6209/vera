@@ -61,7 +61,7 @@ begin
     raise exception 'رقم الهاتف إلزامي ويجب أن يحتوي على 7 أرقام على الأقل.';
   end if;
 
-  if new.gender not in ('male','female') then
+  if new.gender is null or new.gender not in ('male','female') then
     raise exception 'اختيار الجنس إلزامي: ذكر أو أنثى.';
   end if;
 
