@@ -482,6 +482,37 @@ body{font-family:"Amiri",Tahoma,serif}.sheet{width:297mm;height:210mm;padding:4m
 .seal{width:25mm;height:25mm;margin:auto;border:2px solid #c79b3e;border-radius:50%;background:radial-gradient(#0b4a2b,#052719);color:#f5d98e;display:flex;flex-direction:column;justify-content:center;align-items:center;font:800 10pt Montserrat,sans-serif;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #e4c778}.seal small{font:700 5pt Montserrat,sans-serif}.seal em{font:700 7pt Amiri,serif;font-style:normal}
 .details{height:16mm;display:grid;grid-template-columns:18mm 1fr 1fr 1fr;gap:4mm;align-items:center;border-top:1px solid #d8bd78;padding:1mm 4mm;font-size:8.5pt;color:#435b49;text-align:center}.details b{color:#103522}.qr{width:15mm;height:15mm;background:#fff;padding:1mm;border:1px solid #c79b3e;border-radius:1mm}.qr img{width:100%;height:100%;object-fit:contain}
 .foot{position:absolute;left:7mm;right:7mm;bottom:2mm;text-align:center;font:600 6pt Montserrat,sans-serif;color:#987638}
+
+/* VERA luxury certificate frame and mirrored ornaments */
+.frame{position:relative;border:2.2px solid #b88b35;box-shadow:inset 0 0 0 1px #f9e7b0,0 0 0 .35mm #8d6a2c}
+.frame:before{content:"";position:absolute;inset:3.2mm;border:1px solid #c9a34e;pointer-events:none;z-index:3}
+.frame:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:
+radial-gradient(circle at 0 0,transparent 0 5mm,#c9a34e 5.1mm 5.25mm,transparent 5.35mm),
+radial-gradient(circle at 100% 0,transparent 0 5mm,#c9a34e 5.1mm 5.25mm,transparent 5.35mm),
+radial-gradient(circle at 0 100%,transparent 0 5mm,#c9a34e 5.1mm 5.25mm,transparent 5.35mm),
+radial-gradient(circle at 100% 100%,transparent 0 5mm,#c9a34e 5.1mm 5.25mm,transparent 5.35mm)}
+.inner{border:1.3px solid #c49a47}
+.inner:after{content:"";position:absolute;inset:2mm;pointer-events:none;z-index:2;border:1px solid #dfc98e;
+background:
+linear-gradient(135deg,#c49a47 0 1px,transparent 1px) top left/13mm 13mm no-repeat,
+linear-gradient(225deg,#c49a47 0 1px,transparent 1px) top right/13mm 13mm no-repeat,
+linear-gradient(45deg,#c49a47 0 1px,transparent 1px) bottom left/13mm 13mm no-repeat,
+linear-gradient(315deg,#c49a47 0 1px,transparent 1px) bottom right/13mm 13mm no-repeat}
+.top{border-bottom:2px double #bd9140}
+.main-title{border-bottom:1.5px solid #c9a34e;position:relative}
+.main-title:after{content:"✦  ◆  ✦";position:absolute;bottom:-3.2mm;left:50%;transform:translateX(-50%);padding:0 3mm;background:#f8f5e9;color:#b58b3c;font:10pt Georgia,serif;letter-spacing:2px}
+.columns{direction:ltr}
+.lang.en{direction:ltr;text-align:center;unicode-bidi:isolate}
+.lang.ar{direction:rtl;text-align:center;unicode-bidi:isolate}
+.en-title{direction:ltr;unicode-bidi:isolate}
+.ar-title{direction:rtl;unicode-bidi:isolate}
+.recipient,.course{border-radius:0;position:relative;box-shadow:inset 0 0 0 1px #ffffff80}
+.recipient:before,.recipient:after,.course:before,.course:after{content:"✦";position:absolute;color:#b58b3c;font-size:9pt;top:50%;transform:translateY(-50%)}
+.recipient:before,.course:before{left:2mm}.recipient:after,.course:after{right:2mm}
+.bottom{border-top:1.5px solid #c9a34e}
+.seal{outline:1px solid #c9a34e;outline-offset:2mm;position:relative}
+.details{border-top:1px solid #c9a34e}
+
 @media print{html,body{width:297mm;height:210mm;margin:0}.sheet{break-after:avoid;page-break-after:avoid}}
 @media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
 </style></head><body><main class="sheet"><div class="frame"><div class="inner">
