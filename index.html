@@ -314,7 +314,7 @@ $('authForm').onsubmit=async e=>{
  if(!email||!password){toast('أدخل البريد الإلكتروني وكلمة المرور أولاً.',true);return}
  const signupName=$('fullName').value.trim(),signupPhone=$('signupPhone').value.trim(),signupGender=$('signupGender').value;
  if(signup){
-  const phoneDigits=signupPhone.replace(/\\D/g,'');
+  const phoneDigits=signupPhone.replace(/\D/g,'');
   if(signupName.length<3){toast('أدخل الاسم الكامل (3 أحرف على الأقل).',true);return}
   if(phoneDigits.length<7){toast('أدخل رقم هاتف صحيحاً يحتوي على 7 أرقام على الأقل.',true);return}
   if(!signupGender){toast('اختر الجنس: ذكر أو أنثى.',true);return}
