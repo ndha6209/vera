@@ -458,75 +458,43 @@ $('tableArea').addEventListener('click',async e=>{
   const certNo=esc(x.certificate_no||'—');
   const verifyCode=esc(x.verification_code||'—');
   const issueDate=esc(dateVal(x.issued_at));
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERA CLOUD | Certificate</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERA CLOUD Certificate</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box}
-html,body{margin:0;width:297mm;height:210mm;background:#f8f5e9;color:#092719;font-family:"Amiri",Tahoma,serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{width:297mm;height:210mm;padding:4mm;background:#f8f5e9;overflow:hidden}.frame{height:100%;padding:2mm;border:2px solid #c9a34e;background:#f8f5e9}.inner{height:100%;border:1px solid #d9bd78;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:0 8mm 3mm;background:linear-gradient(135deg,#fffdf6,#f7f1df 52%,#fffdf6)}
-.watermark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0}.watermark img{width:105mm;height:105mm;object-fit:contain;opacity:.065;filter:grayscale(1)}
-.topband{position:relative;z-index:1;width:calc(100% + 16mm);margin:0 -8mm;padding:4mm 10mm 6mm;min-height:43mm;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;color:#fff;background:linear-gradient(110deg,#041b11,#0b3822 52%,#041b11);border-bottom:3px solid #d2ad59;box-shadow:0 2px 0 #f0dfad}
-.topband:after{content:"";position:absolute;left:0;right:0;bottom:-4mm;height:7mm;border-radius:0 0 50% 50%;background:linear-gradient(180deg,#cda74e,#f3df9d);z-index:-1}
-.brand{display:flex;align-items:center;gap:3mm;direction:ltr;text-align:left}.brand img{width:20mm;height:20mm;object-fit:contain;background:#fff;border:1px solid #e1c77f;border-radius:3mm;padding:1mm}
-.brandname{font:800 17pt "Montserrat",sans-serif;letter-spacing:1.3px;color:#fff}.brandname small{display:block;font:600 7pt "Montserrat",sans-serif;letter-spacing:1.5px;color:#f0d58a;margin-top:1mm}
-.head-ar{text-align:right;font-size:13pt;font-weight:700;line-height:1.5;color:#fff}.head-ar small{display:block;color:#f2d17c;font-size:10pt}
-.crest{position:absolute;z-index:3;top:21mm;left:50%;transform:translateX(-50%);width:29mm;height:29mm;border:2px solid #d6ad55;border-radius:9mm;background:linear-gradient(145deg,#0c3b24,#062116);box-shadow:0 2mm 4mm #0004;display:flex;align-items:center;justify-content:center;overflow:hidden}.crest img{width:22mm;height:22mm;object-fit:contain;background:#fff;border-radius:50%;padding:1mm}
-.titles{position:relative;z-index:1;margin-top:1mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8mm}.title-en{text-align:left;direction:ltr;font:700 19pt "Cormorant Garamond",serif;color:#0b3020}.title-ar{text-align:right}.title-ar h1{font-size:24pt;line-height:1.2;margin:0;color:#0b3020}.title-ar p{font-size:11pt;color:#344e3e;margin:1mm 0 0}
-.gold-rule{height:1.2mm;width:48mm;margin:2mm auto;background:linear-gradient(90deg,transparent,#c79b3e,#f2dc9a,#c79b3e,transparent)}
-.content{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12mm;align-items:center;flex:1;padding:1mm 2mm}.language{min-width:0;text-align:center}.intro{font-size:11pt;color:#263f30}
-.student{margin:2mm auto;padding:1mm 4mm 2mm;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(90deg,#fff8e6,#fffdf6,#fff8e6);font-size:22pt;font-weight:700;color:#0a3320;line-height:1.35}
-.courseintro{font-size:10pt;color:#314a3b}.course{margin:2mm auto;padding:1.5mm 4mm;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(90deg,#07351f,#0b4a2b,#07351f);color:#fff4d1;font-size:17pt;font-weight:700;line-height:1.3}.courseen{font:600 7.5pt "Montserrat",sans-serif;color:#987638;direction:ltr;margin-top:1mm}.closing{font-size:10pt;color:#314a3b;line-height:1.6;margin-top:2mm}
-.lower{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8mm;margin-top:1mm}.signature{border-top:1px solid #bd9642;padding-top:1.5mm;text-align:center;min-height:13mm;font-size:10pt;color:#103522}.signature small{display:block;font:600 6.5pt "Montserrat",sans-serif;color:#987538;direction:ltr}
-.seal{width:22mm;height:22mm;margin:auto;border:2px solid #0b5630;border-radius:50%;box-shadow:inset 0 0 0 1px #0b5630,inset 0 0 0 3px #fff;background:#f6f8ed;color:#0b5630;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 9pt "Montserrat",sans-serif;transform:rotate(-6deg)}.seal small{font:700 4.5pt "Montserrat",sans-serif}.seal em{font:700 6pt "Amiri",serif;font-style:normal}
-.meta{position:relative;z-index:1;display:flex;justify-content:space-between;gap:4mm;width:100%;font-size:7pt;color:#435b49;padding:1mm 0}.meta b{color:#103522}
-.footer{position:relative;z-index:1;width:calc(100% + 16mm);margin:1mm -8mm 0;padding:2mm 9mm;background:#062719;border-top:2px solid #c69f4a;color:#fff;display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4mm;font-size:7.5pt}.footer b{color:#f0d58a}.qr{width:18mm;height:18mm;background:#fff;padding:1mm;border:1px solid #d7b45d;border-radius:1mm;display:grid;place-items:center}.qr img{width:100%;height:100%;object-fit:contain}.verify{font:700 7pt "Montserrat",sans-serif;direction:ltr;color:#f2d68e}
-@media print{html,body{width:297mm;height:210mm}.sheet{break-after:avoid;page-break-after:avoid}}@media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
-
-/* Certificate typography and spacing refinement */
-.inner{display:grid;grid-template-rows:42mm 25mm minmax(0,1fr) 23mm 9mm 21mm;gap:0;padding:0 8mm 2mm}
-.topband{min-height:42mm;height:42mm;padding:3.5mm 10mm 5mm;align-self:stretch}
-.crest{top:18mm;width:27mm;height:27mm}
-.crest img{width:21mm;height:21mm}
-.titles{min-height:25mm;margin:0;padding:1mm 3mm;gap:10mm}
-.title-en{font-size:18pt;line-height:1.2}
-.title-ar h1{font-size:23pt;line-height:1.25}
-.title-ar p{font-size:10.5pt;line-height:1.6}
-.gold-rule{width:43mm;margin:1.5mm auto}
-.content{min-height:0;grid-template-columns:1fr 1fr;gap:9mm;align-items:center;padding:2mm 3mm}
-.language{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;text-align:center;padding:0 2mm}
-.intro,.courseintro{font-size:10.5pt;line-height:1.8;margin:0 0 1mm}
-.student{width:100%;min-height:15mm;display:flex;align-items:center;justify-content:center;margin:1.5mm auto 2.5mm;padding:1.5mm 3mm;font-size:clamp(17pt,2.2vw,22pt);line-height:1.35;overflow-wrap:anywhere;word-break:normal}
-.course{width:100%;margin:1.5mm auto;padding:1.5mm 3mm;font-size:16pt;line-height:1.35;overflow-wrap:anywhere}
-.courseen{font-size:7pt;line-height:1.5;margin-top:1mm}
-.closing{font-size:9.5pt;line-height:1.8;margin-top:1.5mm}
-.lower{min-height:23mm;margin:0;gap:10mm;align-items:end;padding:0 5mm}
-.signature{min-height:17mm;padding-top:2mm;font-size:10pt;line-height:1.6}
-.signature small{font-size:6.5pt;line-height:1.6;margin:1mm 0}
-.seal{width:21mm;height:21mm}
-.meta{min-height:9mm;align-items:center;padding:1mm 2mm;font-size:7.5pt;line-height:1.5;gap:5mm}
-.meta span{white-space:nowrap}
-.footer{height:21mm;margin:0 -8mm;width:calc(100% + 16mm);padding:1.5mm 9mm;grid-template-columns:1fr 1.5fr 1fr 18mm;gap:3mm;font-size:7pt;line-height:1.6}
-.footer span{min-width:0}
-.footer span:nth-child(2){text-align:center}
-.verify{font-size:6.5pt;overflow-wrap:anywhere}
-.qr{width:17mm;height:17mm}
-@media print{
- html,body{width:297mm;height:210mm;margin:0}
- .sheet{width:297mm;height:210mm;padding:4mm}
- .inner{grid-template-rows:42mm 25mm minmax(0,1fr) 23mm 9mm 21mm}
- .student{font-size:21pt}
-}
-@media screen{
- body{padding:10px}
- .sheet{flex:0 0 auto}
-}
-/* Bilingual certificate: English on the left, Arabic on the right */
-.titles,.content{direction:ltr}
-.title-en{direction:ltr;text-align:center}
-.title-ar{direction:rtl;text-align:center}
-.content .language:first-child{direction:ltr;text-align:center}
-.content .language:last-child{direction:rtl;text-align:center}
-.content .language:first-child .courseen{direction:ltr}
-.meta{direction:rtl}
-</style></head><body><main class="sheet"><div class="frame"><div class="inner"><div class="watermark"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt=""></div><header class="topband"><div class="brand"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="شعار VERA CLOUD"><div class="brandname">VERA CLOUD<small>EDUCATION SUITE</small></div></div><div class="crest"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="شعار VERA"></div><div class="head-ar">منصة فيرا التعليمية السحابية<small>تعلم · تدرب · حقق النجاح</small></div></header><section class="titles"><div class="title-en">CERTIFICATE OF ACHIEVEMENT<div class="gold-rule"></div></div><div class="title-ar"><h1>شهادة إنجاز</h1><p>تشهد إدارة منصة فيرا التعليمية بأن</p><div class="gold-rule"></div></div></section><section class="content"><div class="language"><div class="intro">This is to certify that</div><div class="student">${studentName}</div><div class="courseintro">has successfully completed the course</div><div class="course">${courseName}</div><div class="courseen">WITH EXCELLENCE AND HIGH PERFORMANCE</div><div class="closing">in the VERA Cloud Education Platform.</div></div><div class="language"><div class="intro">تشهد إدارة منصة فيرا التعليمية بأن</div><div class="student">${studentName}</div><div class="courseintro">قد أتم بنجاح متطلبات الدورة التدريبية</div><div class="course">${courseName}</div><div class="closing">بامتياز وتحقيق أداء متميز في منصة فيرا التعليمية السحابية.</div></div></section><div class="lower"><div class="signature"><b>إدارة المنصة</b><small>PLATFORM ADMINISTRATION</small>VERA CLOUD</div><div class="seal">VERA<small>CLOUD EDUCATION</small><em>الختم الرسمي</em></div><div class="signature"><b>المدير العام</b><small>GENERAL DIRECTOR</small>التوقيع الرسمي</div></div><div class="meta"><span>رقم الشهادة: <b>${certNo}</b></span><span>الرقم الأكاديمي: <b>${studentNo}</b></span><span>تاريخ الإصدار: <b>${issueDate}</b></span></div><footer class="footer"><span><b>VERA CLOUD</b> · شهادة إلكترونية</span><span>© 2026 جميع الحقوق محفوظة لفريق منصة VERA CLOUD</span><span class="verify">CODE: ${verifyCode}</span><div class="qr"><img id="certificateQr" alt="QR"></div></footer></div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrText="VERA CLOUD CERTIFICATE | Certificate No: "+${JSON.stringify(x.certificate_no||"")}+" | Verification Code: "+${JSON.stringify(x.verification_code||"")};const qrBox=document.getElementById("certificateQr");if(window.QRCode){const holder=document.createElement("div");new QRCode(holder,{text:qrText,width:160,height:160,colorDark:"#07351f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});const canvas=holder.querySelector("canvas");const img=holder.querySelector("img");qrBox.src=canvas?canvas.toDataURL("image/png"):(img?img.src:"");}window.onload=()=>setTimeout(()=>window.print(),700);<\/script></body></html>`);
+html,body{margin:0;width:297mm;height:210mm;background:#f8f5e9;color:#092719;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Amiri",Tahoma,serif}.sheet{width:297mm;height:210mm;padding:4mm;background:#f8f5e9;overflow:hidden}
+.frame{height:100%;padding:2mm;border:2px solid #c9a34e;background:#f8f5e9}.inner{height:100%;position:relative;overflow:hidden;border:1px solid #d9bd78;background:linear-gradient(135deg,#fffdf7,#f6f0df 50%,#fffdf7);padding:5mm 7mm 4mm}
+.inner:before{content:"";position:absolute;inset:0;background:url("https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg") center/105mm no-repeat;opacity:.045;filter:grayscale(1);pointer-events:none}
+.top{height:37mm;position:relative;display:grid;grid-template-columns:1fr 30mm 1fr;align-items:center;gap:5mm;border-bottom:2px solid #c9a34e;padding:0 5mm 3mm}
+.brand{display:flex;align-items:center;gap:3mm;direction:ltr;text-align:left}.brand img{width:23mm;height:23mm;object-fit:contain;background:white;border-radius:2mm;padding:1mm}.brand strong{font:800 17pt Montserrat,sans-serif;color:#07351f;display:block}.brand small{font:600 7pt Montserrat,sans-serif;color:#987638;display:block;letter-spacing:1px}
+.crest{width:27mm;height:27mm;border-radius:50%;border:2px solid #d2ad59;background:linear-gradient(145deg,#07351f,#031b10);display:grid;place-items:center;box-shadow:0 1mm 3mm #0003}.crest img{width:21mm;height:21mm;object-fit:contain;background:#fff;border-radius:50%;padding:1mm}
+.brand-ar{text-align:right;color:#07351f;font-size:13pt;font-weight:700;line-height:1.5}.brand-ar small{display:block;color:#987638;font:600 7pt Montserrat,sans-serif;direction:ltr}
+.main-title{height:24mm;display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;border-bottom:1px solid #ddc783}
+.en-title{direction:ltr;text-align:center;font:700 22pt "Playfair Display",serif;color:#07351f}.ar-title{direction:rtl;text-align:center;font-size:23pt;font-weight:700;color:#07351f}
+.columns{height:91mm;display:grid;grid-template-columns:1fr 1fr;direction:ltr;position:relative;padding:4mm 1mm 2mm}
+.columns:after{content:"";position:absolute;top:5mm;bottom:5mm;left:50%;width:1px;background:linear-gradient(transparent,#c69f4a 12%,#c69f4a 88%,transparent)}
+.lang{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 7mm}
+.lang.en{direction:ltr}.lang.ar{direction:rtl}
+.intro{font-size:12pt;color:#344e3e;margin-bottom:2mm}.recipient{width:100%;padding:2mm 3mm;margin:1mm 0 3mm;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(90deg,#fff8e6,#fffdf6,#fff8e6);font-size:21pt;font-weight:700;line-height:1.4;color:#07351f;overflow-wrap:anywhere}
+.course-label{font-size:11pt;color:#344e3e}.course{width:100%;padding:2mm 3mm;margin:2mm 0;border:1.5px solid #c79b3e;border-radius:3mm;background:linear-gradient(100deg,#052719,#0c4a2c,#052719);color:#fff1c9;font-size:17pt;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.closing{font-size:10.5pt;line-height:1.7;color:#344e3e;margin-top:2mm}
+.bottom{height:38mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;align-items:end;position:relative;border-top:1px solid #d8bd78;padding:3mm 2mm 0}
+.sign{text-align:center;border-top:1px solid #bd9642;padding-top:2mm;font-size:10pt;color:#103522;min-height:17mm}.sign small{display:block;font:600 6.5pt Montserrat,sans-serif;color:#987638;direction:ltr;margin-top:1mm}
+.seal{width:25mm;height:25mm;margin:auto;border:2px solid #c79b3e;border-radius:50%;background:radial-gradient(#0b4a2b,#052719);color:#f5d98e;display:flex;flex-direction:column;justify-content:center;align-items:center;font:800 10pt Montserrat,sans-serif;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #e4c778}.seal small{font:700 5pt Montserrat,sans-serif}.seal em{font:700 7pt Amiri,serif;font-style:normal}
+.details{height:13mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;align-items:center;border-top:1px solid #d8bd78;padding:1mm 4mm;font-size:8.5pt;color:#435b49;text-align:center}.details b{color:#103522}
+.foot{position:absolute;left:7mm;right:7mm;bottom:2mm;text-align:center;font:600 6pt Montserrat,sans-serif;color:#987638}
+@media print{html,body{width:297mm;height:210mm;margin:0}.sheet{break-after:avoid;page-break-after:avoid}}
+@media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
+</style></head><body><main class="sheet"><div class="frame"><div class="inner">
+<header class="top"><div class="brand"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="VERA"><div><strong>VERA CLOUD</strong><small>EDUCATION SUITE</small></div></div><div class="crest"><img src="https://vera-rho-three.vercel.app/IMG-20261121-WA0003.jpg" alt="VERA seal"></div><div class="brand-ar">منصة فيرا التعليمية السحابية<small>VERA CLOUD EDUCATION SUITE</small></div></header>
+<section class="main-title"><div class="en-title">CERTIFICATE OF ACHIEVEMENT</div><div class="ar-title">شهادة إنجاز</div></section>
+<section class="columns">
+<div class="lang en"><div class="intro">This is to certify that</div><div class="recipient">${studentName}</div><div class="course-label">has successfully completed the course</div><div class="course">${courseName}</div><div class="closing">We wish continued success in the academic and professional journey.</div></div>
+<div class="lang ar"><div class="intro">تشهد إدارة منصة فيرا التعليمية بأن</div><div class="recipient">${studentName}</div><div class="course-label">قد أتم بنجاح متطلبات الدورة التدريبية</div><div class="course">${courseName}</div><div class="closing">مع تمنياتنا له بمزيد من النجاح والتوفيق في مسيرته العلمية والمهنية.</div></div>
+</section>
+<section class="bottom"><div class="sign">المدير العام<small>GENERAL MANAGER</small>VERA CLOUD</div><div class="seal">VERA<small>CLOUD EDUCATION</small><em>الختم الرسمي</em></div><div class="sign">مدير الشؤون الأكاديمية<small>ACADEMIC AFFAIRS MANAGER</small>التوقيع الرسمي</div></section>
+<section class="details"><div>Issue Date / تاريخ الإصدار<br><b>${issueDate}</b></div><div>Certificate No. / رقم الشهادة<br><b>${certNo}</b></div><div>Student ID / الرقم الأكاديمي<br><b>${studentNo}</b></div></section>
+<div class="foot">© 2026 VERA CLOUD · CODE: ${verifyCode}</div>
+</div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>const qrText="VERA CLOUD CERTIFICATE | Certificate No: "+${JSON.stringify(x.certificate_no||"")}+" | Verification Code: "+${JSON.stringify(x.verification_code||"")};window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);
   w.document.close();return
  }
 });
