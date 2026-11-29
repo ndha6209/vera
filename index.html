@@ -201,11 +201,12 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const createClient=window.supabase?.createClient;
 const cfg=window.VERA_CONFIG||{};
 const configured=!!(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_URL.includes('YOUR-')&&!cfg.SUPABASE_ANON_KEY.includes('YOUR_'));
-const sb=configured?createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const sb=configured&&typeof createClient==='function'?createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 const labels={'course-requests':'طلبات التسجيل الإلكتروني','public-content':'إدارة الواجهة العامة',about:'من نحن','my-results':'ملفي الأكاديمي',students:'الطلاب',teachers:'المدرسون',team:'فريق العمل',developers:'المبرمجون',courses:'الدورات','live-classes':'المحاضرات المباشرة',enrollments:'التسجيلات',attendance:'الحضور والغياب',exams:'الاختبارات',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات',notifications:'مركز التنبيهات',certificates:'الشهادات الإلكترونية',users:'المستخدمون والصلاحيات',audit:'سجل العمليات',presence:'حالة الاتصال',resources:'مكتبة الملفات'};
 const specs={
