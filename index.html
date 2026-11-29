@@ -330,7 +330,8 @@ $('authForm').onsubmit=async e=>{
    requestedRole=$('loginRole').value;
    res=await sb.auth.signInWithPassword({email,password});
   }
-  if(res.error){requestedRole=null;const msg=res.error.code==='23505'||/profiles_phone_normalized_unique|duplicate key/i.test(res.error.message||'')?'رقم الهاتف مستخدم بالفعل في حساب آخر. استخدم رقماً مختلفاً.':res.error.message;toast('تعذر إتمام العملية: '+msg,true);return}
+  if(res.error){requestedRole=null;const raw=res.error.message||'';let msg=raw;if(res.error.code==='23505'||/profiles_phone_normalized_unique|duplicate key/i.test(raw))msg='رقم الهاتف مستخدم بالفعل في حساب آخر. استخدم رقماً مختلفاً.';else if(/email_address_not_authorized/i.test(raw))msg='خدمة البريد الحالية في Supabase لا تسمح بإرسال رسالة لهذا العنوان. يلزم إعداد SMTP مخصص أو تعطيل تأكيد البريد مؤقتاً.';else if(/over_email_send_rate_limit|email rate limit/i.test(raw))msg='تم بلوغ الحد المؤقت لإرسال رسائل التأكيد. حاول لاحقاً أو اضبط خدمة إرسال بريد مخصصة.';toast('تعذر إتمام العملية: '+msg,true);return}
+  if(signup&&res.data.user&&Array.isArray(res.data.user.identities)&&res.data.user.identities.length===0){requestedRole=null;toast('هذا البريد الإلكتروني مسجل بالفعل. استخدم بريداً آخر أو سجّل الدخول إلى حسابك.',true);return}
   if(signup&&!res.data.session)toast('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل الحساب.');
   else if(signup)toast('تم إنشاء الحساب.');
   else {
