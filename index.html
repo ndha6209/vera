@@ -483,41 +483,40 @@ body{font-family:"Amiri",Tahoma,serif}.sheet{width:297mm;height:210mm;padding:4m
 .details{height:16mm;display:grid;grid-template-columns:18mm 1fr 1fr 1fr;gap:4mm;align-items:center;border-top:1px solid #d8bd78;padding:1mm 4mm;font-size:8.5pt;color:#435b49;text-align:center}.details b{color:#103522}.qr{width:15mm;height:15mm;background:#fff;padding:1mm;border:1px solid #c79b3e;border-radius:1mm}.qr img{width:100%;height:100%;object-fit:contain}
 .foot{position:absolute;left:7mm;right:7mm;bottom:2mm;text-align:center;font:600 6pt Montserrat,sans-serif;color:#987638}
 
-/* VERA — mirrored bilingual layout + visible luxury ornamentation */
-.frame{position:relative;border:2.5px solid #b58a36;box-shadow:inset 0 0 0 1px #f8e6ad,0 0 0 .45mm #7c5b25}
-.frame:before{content:"";position:absolute;inset:2.6mm;border:1.2px solid #c9a34e;pointer-events:none;z-index:5}
-.frame:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:
-radial-gradient(circle at 0 0,#d7b45f 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 100% 0,#d7b45f 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 0 100%,#d7b45f 0 1.1mm,transparent 1.25mm),
-radial-gradient(circle at 100% 100%,#d7b45f 0 1.1mm,transparent 1.25mm)}
-.inner{border:1.4px solid #bd9140;background:
-linear-gradient(135deg,transparent 0 8mm,#ead9ad 8.1mm,transparent 8.35mm) top left/24mm 24mm no-repeat,
-linear-gradient(225deg,transparent 0 8mm,#ead9ad 8.1mm,transparent 8.35mm) top right/24mm 24mm no-repeat,
-linear-gradient(45deg,transparent 0 8mm,#ead9ad 8.1mm,transparent 8.35mm) bottom left/24mm 24mm no-repeat,
-linear-gradient(315deg,transparent 0 8mm,#ead9ad 8.1mm,transparent 8.35mm) bottom right/24mm 24mm no-repeat,
+/* VERA certificate: reference-inspired ornamental frame */
+.frame{position:relative;border:2.6px solid #a98236;box-shadow:inset 0 0 0 1px #f8e7b5,0 0 0 .55mm #6e5126}
+.frame:before{content:"";position:absolute;inset:2.4mm;border:1.15px solid #c9a34e;pointer-events:none;z-index:8}
+.frame:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:
+linear-gradient(135deg,#c49b4d 0 2px,transparent 2.2px) top left/19mm 19mm no-repeat,
+linear-gradient(225deg,#c49b4d 0 2px,transparent 2.2px) top right/19mm 19mm no-repeat,
+linear-gradient(45deg,#c49b4d 0 2px,transparent 2.2px) bottom left/19mm 19mm no-repeat,
+linear-gradient(315deg,#c49b4d 0 2px,transparent 2.2px) bottom right/19mm 19mm no-repeat,
+radial-gradient(circle at 0 0,#e5ca83 0 1.1mm,transparent 1.25mm),
+radial-gradient(circle at 100% 0,#e5ca83 0 1.1mm,transparent 1.25mm),
+radial-gradient(circle at 0 100%,#e5ca83 0 1.1mm,transparent 1.25mm),
+radial-gradient(circle at 100% 100%,#e5ca83 0 1.1mm,transparent 1.25mm)}
+.inner{border:1.5px solid #bd9140;background:
+linear-gradient(135deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) top left/25mm 25mm no-repeat,
+linear-gradient(225deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) top right/25mm 25mm no-repeat,
+linear-gradient(45deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) bottom left/25mm 25mm no-repeat,
+linear-gradient(315deg,transparent 0 7mm,#d9bd78 7.1mm,transparent 7.5mm) bottom right/25mm 25mm no-repeat,
 linear-gradient(135deg,#fffdf7,#f6f0df 50%,#fffdf7)}
-.inner:after{content:"";position:absolute;inset:3mm;pointer-events:none;z-index:1;border:1px solid #d5b96f;
-background:
-linear-gradient(135deg,#b58a36 0 1px,transparent 1.2px) top left/16mm 16mm no-repeat,
-linear-gradient(225deg,#b58a36 0 1px,transparent 1.2px) top right/16mm 16mm no-repeat,
-linear-gradient(45deg,#b58a36 0 1px,transparent 1.2px) bottom left/16mm 16mm no-repeat,
-linear-gradient(315deg,#b58a36 0 1px,transparent 1.2px) bottom right/16mm 16mm no-repeat}
+.inner:after{content:none}
 .top{border-bottom:3px double #bd9140}
-.main-title{border-bottom:1.5px solid #c9a34e;position:relative}
-.main-title:after{content:"❧  ✦  ❧";position:absolute;bottom:-3.4mm;left:50%;transform:translateX(-50%);padding:0 3mm;background:#f8f5e9;color:#a77a2e;font:13pt Georgia,serif;letter-spacing:2px;white-space:nowrap}
+.main-title{height:25mm;border-bottom:1.5px solid #c9a34e;position:relative;background:linear-gradient(90deg,transparent,#ead9ad55 18%,#ead9ad55 82%,transparent)}
+.main-title:after{content:"❧   ✦   ❧";position:absolute;bottom:-3.4mm;left:50%;transform:translateX(-50%);padding:0 3mm;background:#f8f5e9;color:#a77a2e;font:13pt Georgia,serif;letter-spacing:2px;white-space:nowrap}
 .columns{direction:ltr}
 .lang.en{direction:ltr;text-align:center;unicode-bidi:isolate}
 .lang.ar{direction:rtl;text-align:center;unicode-bidi:isolate}
 .en-title{direction:ltr;unicode-bidi:isolate}
 .ar-title{direction:rtl;unicode-bidi:isolate}
-.recipient,.course{border-radius:0;position:relative;box-shadow:inset 0 0 0 1px #ffffff80}
-.recipient{border:1.6px solid #bd9140;background:linear-gradient(90deg,#fff6df,#fffdf7,#fff6df)}
+.recipient,.course{border-radius:1mm;position:relative;box-shadow:inset 0 0 0 1px #ffffff80}
+.recipient{border:1.6px solid #bd9140;background:linear-gradient(90deg,#fff6df,#fffdf7,#fff6df);padding-left:7mm;padding-right:7mm}
 .recipient:before,.recipient:after,.course:before,.course:after{content:"✦";position:absolute;color:#d9b45e;font-size:10pt;top:50%;transform:translateY(-50%)}
 .recipient:before,.course:before{left:2.5mm}.recipient:after,.course:after{right:2.5mm}
 .course{border:1.5px solid #d5b15c;background:linear-gradient(100deg,#052719,#0c4a2c,#052719)}
 .bottom{border-top:1.5px double #c9a34e}
-.seal{outline:1px solid #c9a34e;outline-offset:2mm;position:relative}
+.seal{outline:1px solid #c9a34e;outline-offset:1.5mm;position:relative}
 .details{border-top:1px solid #c9a34e}
 @media print{html,body{width:297mm;height:210mm;margin:0}.sheet{break-after:avoid;page-break-after:avoid}}
 @media screen{body{display:flex;justify-content:center;padding:12px;background:#1d3025}.sheet{box-shadow:0 15px 55px #0008}}
