@@ -943,30 +943,55 @@ async function loadAudit(){
  $('tableTitle').textContent='سجل النشاط والعمليات';
  $('tableArea').innerHTML='<div class="empty">جارٍ تحميل سجل النشاطات...</div>';
  const {data,error}=await sb.from('audit_logs').select('id,actor_id,action,table_name,record_id,details,created_at').order('created_at',{ascending:false}).limit(500);
- if(error){$('tableArea').innerHTML='<div class="notice">تعذر تحميل سجل العمليات: '+esc(error.message)+'<br>تأكد من تنفيذ ملف audit_log_enhancement_migration.sql في Supabase.</div>';return}
+ if(error){$('tableArea').innerHTML='<div class="notice">تعذر تحميل سجل العمليات: '+esc(error.message)+'</div>';return}
  auditRows=data||[];
  const ids=[...new Set(auditRows.map(x=>x.actor_id).filter(Boolean))];
  let names={};
  if(ids.length){const p=await sb.from('profiles').select('id,full_name,role').in('id',ids);if(!p.error)for(const x of p.data||[])names[x.id]=(x.full_name||'مستخدم')+' · '+roleLabel(x.role)}
  auditRows=auditRows.map(x=>({...x,actor_name:x.actor_id?(names[x.actor_id]||x.actor_id):'النظام'}));
- $('searchInput').placeholder='ابحث بالاسم أو العملية أو الجدول...';
+ $('searchInput').placeholder='ابحث بالاسم أو العملية أو القسم...';
  $('searchInput').oninput=renderAuditRows;
+ const people=[...new Map(auditRows.filter(x=>x.actor_id).map(x=>[x.actor_id,{id:x.actor_id,name:x.actor_name}])).values()];
+ $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">سجل المدير العام · آخر 500 عملية مسجلة. استخدم أدوات التصفية أو صدّر النتائج إلى CSV المتوافق مع Excel.</div><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px"><select id="auditActor" class="field" style="min-width:150px;margin:0"><option value="">كل المستخدمين</option>'+people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select><select id="auditAction" class="field" style="min-width:135px;margin:0"><option value="">كل العمليات</option><option value="LOGIN">تسجيل دخول</option><option value="LOGOUT">تسجيل خروج</option><option value="INSERT">إضافة</option><option value="UPDATE">تعديل</option><option value="DELETE">حذف</option></select><label class="muted">من <input id="auditFrom" type="date" class="field" style="margin:0;width:auto"></label><label class="muted">إلى <input id="auditTo" type="date" class="field" style="margin:0;width:auto"></label><button type="button" class="primary" id="auditRefresh">↻ تحديث</button><button type="button" id="auditExport">تصدير Excel / CSV</button><button type="button" id="auditReset">مسح الفلاتر</button></div><div id="auditResults"></div>';
+ ['auditActor','auditAction','auditFrom','auditTo'].forEach(id=>$(id).addEventListener('change',renderAuditRows));
+ $('auditRefresh').onclick=loadAudit;
+ $('auditExport').onclick=exportAuditCSV;
+ $('auditReset').onclick=()=>{$('searchInput').value='';$('auditActor').value='';$('auditAction').value='';$('auditFrom').value='';$('auditTo').value='';renderAuditRows()};
  renderAuditRows();
 }
 function renderAuditRows(){
+ if(!$('auditResults'))return;
  const term=($('searchInput').value||'').trim().toLowerCase();
- const list=auditRows.filter(r=>(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase().includes(term));
+ const actor=$('auditActor').value,action=$('auditAction').value,from=$('auditFrom').value,to=$('auditTo').value;
+ const list=auditRows.filter(r=>{
+  const hay=(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase();
+  const day=String(r.created_at||'').slice(0,10);
+  return (!term||hay.includes(term))&&(!actor||r.actor_id===actor)&&(!action||r.action===action)&&(!from||day>=from)&&(!to||day<=to);
+ });
  $('recordCount').textContent=list.length+' من '+auditRows.length+' عملية';
  const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف',LOGIN:'تسجيل دخول',LOGOUT:'تسجيل خروج'};
  const tables={auth_sessions:'جلسات المستخدمين',profiles:'الحسابات والصلاحيات',students:'الطلاب',teachers:'المدرسون',courses:'الدورات',enrollments:'التسجيلات',attendance:'الحضور',exams:'الاختبارات',questions:'الأسئلة',exam_attempts:'محاولات الاختبار',exam_answers:'إجابات الاختبار',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات'};
- if(!list.length){$('tableArea').innerHTML='<div class="empty">لا توجد عمليات مطابقة لبحثك.</div>';return}
- $('tableArea').innerHTML='<div class="notice" style="margin-bottom:12px">يُسجّل النظام الدخول والخروج وعمليات الإضافة والتعديل والحذف وتغييرات الصلاحيات. السجل للمدير العام فقط.</div><div class="tablewrap"><table><thead><tr><th>التاريخ والوقت</th><th>منفّذ العملية</th><th>نوع العملية</th><th>القسم</th><th>تفاصيل التغيير</th><th>معرّف السجل</th></tr></thead><tbody>'+list.map(r=>{
- const fields=Array.isArray(r.details?.changed_fields)?r.details.changed_fields:[];
- const details=fields.length?fields.map(displayValue).join('، '):'—';
- const roleChange=r.table_name==='profiles'&&r.details?.old_role!==r.details?.new_role?' · '+roleLabel(r.details.old_role)+' ← '+roleLabel(r.details.new_role):'';
- const activeChange=r.table_name==='profiles'&&r.details?.old_active!==r.details?.new_active?' · '+(r.details.new_active==='true'?'تفعيل الحساب':'إيقاف الحساب'):'';
- return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('ar-YE'))+'</td><td><b>'+esc(r.actor_name)+'</b></td><td><span class="badge">'+esc(actions[r.action]||r.action)+'</span></td><td>'+esc(tables[r.table_name]||r.table_name)+'</td><td>'+esc(details+roleChange+activeChange)+'</td><td><small>'+esc(r.record_id||'—')+'</small></td></tr>';
+ if(!list.length){$('auditResults').innerHTML='<div class="empty">لا توجد عمليات مطابقة للفلاتر المحددة.</div>';return}
+ $('auditResults').innerHTML='<div class="tablewrap"><table><thead><tr><th>التاريخ والوقت</th><th>منفّذ العملية</th><th>نوع العملية</th><th>القسم</th><th>تفاصيل التغيير</th><th>معرّف السجل</th></tr></thead><tbody>'+list.map(r=>{
+  const fields=Array.isArray(r.details?.changed_fields)?r.details.changed_fields:[];
+  const detailText=fields.length?fields.map(displayValue).join('، '):JSON.stringify(r.details||{});
+  const roleChange=r.table_name==='profiles'&&r.details?.old_role!==r.details?.new_role?' · '+roleLabel(r.details.old_role)+' ← '+roleLabel(r.details.new_role):'';
+  const activeChange=r.table_name==='profiles'&&r.details?.old_active!==r.details?.new_active?' · '+(r.details.new_active==='true'?'تفعيل الحساب':'إيقاف الحساب'):'';
+  return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('ar-YE'))+'</td><td><b>'+esc(r.actor_name)+'</b></td><td><span class="badge">'+esc(actions[r.action]||r.action)+'</span></td><td>'+esc(tables[r.table_name]||r.table_name)+'</td><td><details><summary style="cursor:pointer;color:#d7bd78">عرض التفاصيل</summary><div style="white-space:pre-wrap;max-width:360px;overflow-wrap:anywhere;padding:7px">'+esc(detailText+roleChange+activeChange)+'</div></details></td><td><small>'+esc(r.record_id||'—')+'</small></td></tr>';
  }).join('')+'</tbody></table></div>';
+}
+function exportAuditCSV(){
+ const term=($('searchInput').value||'').trim().toLowerCase();
+ const actor=$('auditActor')?.value||'',action=$('auditAction')?.value||'',from=$('auditFrom')?.value||'',to=$('auditTo')?.value||'';
+ const actions={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف',LOGIN:'تسجيل دخول',LOGOUT:'تسجيل خروج'};
+ const tables={auth_sessions:'جلسات المستخدمين',profiles:'الحسابات والصلاحيات',students:'الطلاب',teachers:'المدرسون',courses:'الدورات',enrollments:'التسجيلات',attendance:'الحضور',exams:'الاختبارات',questions:'الأسئلة',exam_attempts:'محاولات الاختبار',exam_answers:'إجابات الاختبار',invoices:'الفواتير',payments:'المدفوعات',expenses:'المصروفات',announcements:'الإعلانات'};
+ const data=auditRows.filter(r=>{const hay=(r.actor_name+' '+r.action+' '+r.table_name+' '+(r.record_id||'')+' '+JSON.stringify(r.details||{})).toLowerCase(),day=String(r.created_at||'').slice(0,10);return(!term||hay.includes(term))&&(!actor||r.actor_id===actor)&&(!action||r.action===action)&&(!from||day>=from)&&(!to||day<=to)});
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const lines=[['التاريخ والوقت','منفذ العملية','نوع العملية','القسم','التفاصيل','معرف السجل'],...data.map(r=>[new Date(r.created_at).toLocaleString('ar-YE'),r.actor_name,actions[r.action]||r.action,tables[r.table_name]||r.table_name,JSON.stringify(r.details||{}),r.record_id||''])];
+ const csv='\\uFEFF'+lines.map(row=>row.map(cell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='VERA-CLOUD-Audit-Log.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ toast('تم تجهيز ملف سجل العمليات للتصدير');
 }
 boot();
 </script>
