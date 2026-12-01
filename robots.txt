@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vera-rho-three.vercel.app/sitemap.xml
