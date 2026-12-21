@@ -10,18 +10,18 @@
 <meta name="description" content="أدلة ومقالات تعليمية عملية عن تنظيم المذاكرة، والتعلم النشط، والاستعداد للاختبارات، والتعلم الرقمي ومهارات الدراسة.">
 <style>
 :root{--bg:#07130f;--panel:#10271c;--line:#315b43;--text:#effaf3;--muted:#b8cbbb;--gold:#e7c77c;--green:#70dfa5}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b5638 0,transparent 40%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial;line-height:2}
+*{box-sizing:border-box}html{width:100%;max-width:100%;overflow-x:hidden}body{width:100%;max-width:100%;min-width:0;margin:0;overflow-x:hidden;background:radial-gradient(ellipse at 80% -10%,#1b5638 0,transparent 40%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial;line-height:2}
 .nav{position:sticky;top:0;background:#07130fee;border-bottom:1px solid var(--line);padding:12px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3}
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:900}.brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
 .navlinks{display:flex;gap:14px;flex-wrap:wrap}.nav a,.navlinks a{color:var(--gold);text-decoration:none;font-size:14px}
-.wrap{max-width:1050px;margin:38px auto;padding:0 20px 50px}.hero,.box{background:linear-gradient(145deg,#143725,#0b1d15);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,38px);margin-bottom:18px}
+.wrap{width:min(100%,1050px);max-width:100%;min-width:0;margin:38px auto;padding:0 20px 50px}.tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.tablewrap .planner-table{width:100%;min-width:600px}.hero,.box{background:linear-gradient(145deg,#143725,#0b1d15);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,38px);margin-bottom:18px}
 .kicker{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.35;margin:8px 0}.hero p,.muted{color:var(--muted)}
 h2{color:#f0d48e;font-size:22px;margin:24px 0 8px}h3{color:#e7c77c;font-size:18px;margin:18px 0 6px}
 p,li{font-size:15px}.article{background:#0b2117;border:1px solid var(--line);border-radius:17px;padding:clamp(18px,3vw,28px);margin:15px 0}.article p{margin:8px 0}.article ul{padding-right:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:#0b2117;border:1px solid var(--line);border-radius:16px;padding:18px}
 .btn{display:inline-block;background:var(--green);color:#092017;text-decoration:none;padding:10px 18px;border-radius:11px;font-weight:800}
 .footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:var(--muted);font-size:12px}.footer a{color:var(--gold);margin:0 7px}
-@media(max-width:600px){.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:10px}.wrap{margin:22px auto}}
+@media(max-width:1100px){.wrap{width:100%;max-width:100%;margin:24px auto;padding-left:16px;padding-right:16px}.hero,.box,.article{min-width:0;max-width:100%}}@media(max-width:600px){.nav{width:100%;align-items:flex-start;flex-direction:column;padding:12px 16px}.navlinks{gap:10px}.wrap{width:100%;margin:18px auto;padding:0 12px 36px}.hero,.box,.article{padding:18px;border-radius:16px}.grid{grid-template-columns:minmax(0,1fr)}.planner-table{font-size:13px}.article p,.hero p,.box p{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
